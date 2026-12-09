@@ -9,40 +9,40 @@ LoginResponseModel loginResponseModelFromJson(String str) => LoginResponseModel.
 String loginResponseModelToJson(LoginResponseModel data) => json.encode(data.toJson());
 
 class LoginResponseModel {
-    bool status;
-    String message;
-    String token;
-    User user;
+    bool? status;
+    String? message;
+    String? token;
+    User? user;
 
     LoginResponseModel({
-        required this.status,
-        required this.message,
-        required this.token,
-        required this.user,
+        this.status,
+        this.message,
+        this.token,
+        this.user,
     });
 
     factory LoginResponseModel.fromJson(Map<String, dynamic> json) => LoginResponseModel(
         status: json["status"],
         message: json["message"],
         token: json["token"],
-        user: User.fromJson(json["user"]),
+        user: json["user"] == null ? null : User.fromJson(json["user"]),
     );
 
     Map<String, dynamic> toJson() => {
         "status": status,
         "message": message,
         "token": token,
-        "user": user.toJson(),
+        "user": user?.toJson(),
     };
 }
 
 class User {
-    int id;
-    String name;
+    int? id;
+    String? name;
 
     User({
-        required this.id,
-        required this.name,
+        this.id,
+        this.name,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(

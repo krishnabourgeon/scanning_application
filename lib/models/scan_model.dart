@@ -122,6 +122,7 @@
 //
 //     final scanModel = scanModelFromJson(jsonString);
 
+
 import 'dart:convert';
 
 ScanModel scanModelFromJson(String str) => ScanModel.fromJson(json.decode(str));
@@ -129,28 +130,27 @@ ScanModel scanModelFromJson(String str) => ScanModel.fromJson(json.decode(str));
 String scanModelToJson(ScanModel data) => json.encode(data.toJson());
 
 class ScanModel {
-    bool status;
-    String event;
-    bool alreadyMarked;
-    bool counted;
-    int scanCount;
-    String message;
-    Devotee devotee;
-    // Nullable: a devotee who hasn't been marked present yet has no
-    // attendance record, and the API sends `null` in that case.
+    bool? status;
+    String? event;
+    bool? alreadyMarked;
+    bool? counted;
+    int? scanCount;
+    String? message;
+    Devotee? devotee;
+    // Null when the devotee hasn't been marked present yet.
     Attendance? attendance;
-    List<RecentScan> recentScans;
+    List<RecentScan>? recentScans;
 
     ScanModel({
-        required this.status,
-        required this.event,
-        required this.alreadyMarked,
-        required this.counted,
-        required this.scanCount,
-        required this.message,
-        required this.devotee,
+        this.status,
+        this.event,
+        this.alreadyMarked,
+        this.counted,
+        this.scanCount,
+        this.message,
+        this.devotee,
         this.attendance,
-        required this.recentScans,
+        this.recentScans,
     });
 
     factory ScanModel.fromJson(Map<String, dynamic> json) => ScanModel(
@@ -160,10 +160,10 @@ class ScanModel {
         counted: json["counted"],
         scanCount: json["scan_count"],
         message: json["message"],
-        devotee: Devotee.fromJson(json["devotee"]),
+        devotee: json["devotee"] == null ? null : Devotee.fromJson(json["devotee"]),
         attendance: json["attendance"] == null ? null : Attendance.fromJson(json["attendance"]),
         recentScans: json["recent_scans"] == null
-            ? []
+            ? null
             : List<RecentScan>.from(json["recent_scans"].map((x) => RecentScan.fromJson(x))),
     );
 
@@ -174,35 +174,35 @@ class ScanModel {
         "counted": counted,
         "scan_count": scanCount,
         "message": message,
-        "devotee": devotee.toJson(),
+        "devotee": devotee?.toJson(),
         "attendance": attendance?.toJson(),
-        "recent_scans": List<dynamic>.from(recentScans.map((x) => x.toJson())),
+        "recent_scans": recentScans?.map((x) => x.toJson()).toList(),
     };
 }
 
 class Attendance {
-    String status;
+    String? status;
     String? markedBy;
     DateTime? markedAt;
-    int entryCount;
+    int? entryCount;
     DateTime? lastEntryAt;
     String? lastEntryBy;
 
     Attendance({
-        required this.status,
+        this.status,
         this.markedBy,
         this.markedAt,
-        this.entryCount = 0,
+        this.entryCount,
         this.lastEntryAt,
         this.lastEntryBy,
     });
 
     factory Attendance.fromJson(Map<String, dynamic> json) => Attendance(
-        status: json["status"] ?? '',
+        status: json["status"],
         markedBy: json["marked_by"],
-        markedAt: json["marked_at"] == null ? null : DateTime.parse(json["marked_at"]).toLocal(),
-        entryCount: json["entry_count"] ?? 0,
-        lastEntryAt: json["last_entry_at"] == null ? null : DateTime.parse(json["last_entry_at"]).toLocal(),
+        markedAt: json["marked_at"] == null ? null : DateTime.tryParse(json["marked_at"])?.toLocal(),
+        entryCount: json["entry_count"],
+        lastEntryAt: json["last_entry_at"] == null ? null : DateTime.tryParse(json["last_entry_at"])?.toLocal(),
         lastEntryBy: json["last_entry_by"],
     );
 
@@ -217,26 +217,26 @@ class Attendance {
 }
 
 class Devotee {
-    int id;
-    String uniqueNumber;
-    String name;
-    String mobile;
-    String gender;
-    int age;
-    String photo;
-    String attendingFor;
+    int? id;
+    String? uniqueNumber;
+    String? name;
+    String? mobile;
+    String? gender;
+    int? age;
+    String? photo;
+    String? attendingFor;
     String? timeSlot;
     String? slotLocation;
 
     Devotee({
-        required this.id,
-        required this.uniqueNumber,
-        required this.name,
-        required this.mobile,
-        required this.gender,
-        required this.age,
-        required this.photo,
-        required this.attendingFor,
+        this.id,
+        this.uniqueNumber,
+        this.name,
+        this.mobile,
+        this.gender,
+        this.age,
+        this.photo,
+        this.attendingFor,
         this.timeSlot,
         this.slotLocation,
     });
@@ -269,21 +269,21 @@ class Devotee {
 }
 
 class RecentScan {
-    DateTime scannedAt;
-    String scannedBy;
+    DateTime? scannedAt;
+    String? scannedBy;
 
     RecentScan({
-        required this.scannedAt,
-        required this.scannedBy,
+        this.scannedAt,
+        this.scannedBy,
     });
 
     factory RecentScan.fromJson(Map<String, dynamic> json) => RecentScan(
-        scannedAt: DateTime.parse(json["scanned_at"]),
+        scannedAt: json["scanned_at"] == null ? null : DateTime.tryParse(json["scanned_at"]),
         scannedBy: json["scanned_by"],
     );
 
     Map<String, dynamic> toJson() => {
-        "scanned_at": scannedAt.toIso8601String(),
+        "scanned_at": scannedAt?.toIso8601String(),
         "scanned_by": scannedBy,
     };
 }

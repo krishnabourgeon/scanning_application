@@ -8,19 +8,18 @@ String logoutModelToJson(LogoutModel data) =>
     json.encode(data.toJson());
 
 class LogoutModel {
-  final bool status;
-  final String message;
+  final bool? status;
+  final String? message;
 
   const LogoutModel({
-    required this.status,
-    required this.message,
+    this.status,
+    this.message,
   });
 
   factory LogoutModel.fromJson(Map<String, dynamic> json) {
     return LogoutModel(
-      status: json['status'] == true,
-      message: json['message']?.toString() ??
-          'Something went wrong',
+      status: json['status'] as bool?,
+      message: json['message']?.toString(),
     );
   }
 

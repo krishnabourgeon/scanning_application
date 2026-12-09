@@ -13,6 +13,7 @@ class AppColors {
   static const Color muted = Color(0xFF8A7A6B);
   static const Color success = Color(0xFF3E7D4C); // "entered" state
   static const Color danger = Color(0xFFB3402A); // "cancel" state
+  static const Color alreadyMarked = Color(0xFFD32F2F); // attendance already marked
   static const Color divider = Color(0xFFE7DCCB);
 }
 

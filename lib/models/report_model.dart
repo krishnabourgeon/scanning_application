@@ -9,38 +9,40 @@ ReportModel reportModelFromJson(String str) => ReportModel.fromJson(json.decode(
 String reportModelToJson(ReportModel data) => json.encode(data.toJson());
 
 class ReportModel {
-    bool status;
-    List<Report> events;
+    bool? status;
+    List<Report>? events;
 
     ReportModel({
-        required this.status,
-        required this.events,
+        this.status,
+        this.events,
     });
 
     factory ReportModel.fromJson(Map<String, dynamic> json) => ReportModel(
         status: json["status"],
-        events: List<Report>.from(json["events"].map((x) => Report.fromJson(x))),
+        events: json["events"] == null
+            ? null
+            : List<Report>.from(json["events"].map((x) => Report.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
         "status": status,
-        "events": List<dynamic>.from(events.map((x) => x.toJson())),
+        "events": events?.map((x) => x.toJson()).toList(),
     };
 }
 
 class Report {
-    String event;
-    int totalRegistered;
-    int present;
-    int absent;
-    int notMarked;
+    String? event;
+    int? totalRegistered;
+    int? present;
+    int? absent;
+    int? notMarked;
 
     Report({
-        required this.event,
-        required this.totalRegistered,
-        required this.present,
-        required this.absent,
-        required this.notMarked,
+        this.event,
+        this.totalRegistered,
+        this.present,
+        this.absent,
+        this.notMarked,
     });
 
     factory Report.fromJson(Map<String, dynamic> json) => Report(

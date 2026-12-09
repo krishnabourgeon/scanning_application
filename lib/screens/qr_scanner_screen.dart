@@ -113,7 +113,10 @@
 
 
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 import '../providers/event_provider.dart';
@@ -128,17 +131,94 @@ class QrScannerScreen extends StatefulWidget {
   State<QrScannerScreen> createState() => _QrScannerScreenState();
 }
 
-class _QrScannerScreenState extends State<QrScannerScreen> {
+class _QrScannerScreenState extends State<QrScannerScreen>
+    with WidgetsBindingObserver {
+  // Same channel mobile_scanner uses internally. Used only to force-stop a
+  // native camera session the Dart controller has lost track of.
+  static const MethodChannel _nativeScannerChannel =
+      MethodChannel('dev.steenbakker.mobile_scanner/scanner/method');
+
+  // autoStart is off so this screen is the only place that calls start().
+  // With autoStart on, the MobileScanner widget also calls start() itself,
+  // and the two calls could overlap.
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
+    autoStart: false,
   );
   bool _handled = false;
   bool _looking = false;
+  bool _detailsOpen = false;
+  Future<void> _cameraOps = Future<void>.value();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_startScanner());
+  }
 
   @override
   void dispose() {
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    // The widget doesn't stop the camera when autoStart is off, so stop it
+    // here. Queued behind any in-progress start so the camera isn't left
+    // running natively, and the controller is disposed only after that.
+    final controller = _controller;
+    unawaited(_stopScanner().whenComplete(controller.dispose));
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The MobileScanner widget skips lifecycle handling when given an
+    // external controller, so handle it here.
+    switch (state) {
+      case AppLifecycleState.resumed:
+        if (!_detailsOpen) unawaited(_startScanner());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.hidden:
+        unawaited(_stopScanner());
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  /// Runs camera start/stop operations one at a time, in the order they were
+  /// requested, so start() is never called while another start or stop is
+  /// still running (e.g. while the permission dialog causes lifecycle
+  /// changes during the first start).
+  Future<void> _enqueue(Future<void> Function() task) {
+    return _cameraOps = _cameraOps.then((_) => task()).catchError(
+      (Object e) => debugPrint('MobileScanner: camera operation failed: $e'),
+    );
+  }
+
+  Future<void> _startScanner() => _enqueue(_doStart);
+
+  Future<void> _stopScanner() => _enqueue(_controller.stop);
+
+  Future<void> _doStart() async {
+    if (!mounted || _controller.value.isRunning) return;
+    await _controller.start();
+
+    final error = _controller.value.error;
+    final alreadyStarted = error != null &&
+        error.errorCode == MobileScannerErrorCode.genericError &&
+        (error.errorDetails?.message ?? '').contains('already started');
+    if (!alreadyStarted || !mounted) return;
+
+    // The native camera is still running from an earlier session (e.g. after
+    // a hot restart or a previous scanner screen), but the Dart controller
+    // thinks it's stopped, so controller.stop() would do nothing. Stop it
+    // natively, then try once more.
+    debugPrint('MobileScanner: native camera already running, restarting it.');
+    try {
+      await _nativeScannerChannel.invokeMethod<void>('stop');
+    } on PlatformException catch (e) {
+      debugPrint('MobileScanner: native stop failed: ${e.message}');
+    }
+    if (mounted) await _controller.start();
   }
 
   void _onDetect(BarcodeCapture capture) {
@@ -178,7 +258,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
     // Stop the camera while the details screen is on top. Leaving it running
     // underneath a pushed route is what produces the native "Called start()
     // while already started" errors and leaves the scanner stuck afterwards.
-    await _controller.stop();
+    _detailsOpen = true;
+    await _stopScanner();
+    if (!mounted) return;
 
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -189,8 +271,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       ),
     );
 
+    _detailsOpen = false;
     if (!mounted) return;
-    await _controller.start();
+    await _startScanner();
+    if (!mounted) return;
     setState(() => _handled = false);
   }
 
@@ -244,7 +328,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          onPressed: () => _controller.start(),
+                          onPressed: () => _startScanner(),
                           child: const Text('Retry'),
                         ),
                       ],

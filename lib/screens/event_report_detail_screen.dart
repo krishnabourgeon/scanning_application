@@ -1215,7 +1215,7 @@ class _EventReportDetailScreenState
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<EventProvider>().getReportDetail(
-            widget.report.event,
+            widget.report.event ?? '',
           );
     });
   }
@@ -1239,14 +1239,14 @@ class _EventReportDetailScreenState
     return provider.reportDetailList.where((devotee) {
       final matchesFilter =
           _filter == null ||
-          _statusFromApi(devotee.status) == _filter;
+          _statusFromApi(devotee.status ?? '') == _filter;
 
       final matchesQuery =
           _query.isEmpty ||
-          devotee.name.toLowerCase().contains(
+          (devotee.name ?? '').toLowerCase().contains(
                 _query.toLowerCase(),
               ) ||
-          devotee.mobile.contains(_query);
+          (devotee.mobile ?? '').contains(_query);
 
       return matchesFilter && matchesQuery;
     }).toList();
@@ -1262,16 +1262,16 @@ class _EventReportDetailScreenState
             provider.reportDetailResponse?.summary;
 
         final total =
-            summary?.totalRegistered ?? report.totalRegistered;
+            summary?.totalRegistered ?? report.totalRegistered ?? 0;
 
         final present =
-            summary?.present ?? report.present;
+            summary?.present ?? report.present ?? 0;
 
         final absent =
-            summary?.absent ?? report.absent;
+            summary?.absent ?? report.absent ?? 0;
 
         final notMarked =
-            summary?.notMarked ?? report.notMarked;
+            summary?.notMarked ?? report.notMarked ?? 0;
 
         final totalScans = summary?.totalScans ?? 0;
 
@@ -1285,7 +1285,7 @@ class _EventReportDetailScreenState
               slivers: [
                 SliverToBoxAdapter(
                   child: _DetailHeader(
-                    eventName: report.event,
+                    eventName: report.event ?? '',
                     onBack: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -1737,7 +1737,7 @@ class _AttendeeTile extends StatelessWidget {
   });
 
   AttendeeStatus get _status {
-    switch (attendee.status.toLowerCase()) {
+    switch ((attendee.status ?? '').toLowerCase()) {
       case 'yes':
       case 'present':
         return AttendeeStatus.present;
@@ -1794,8 +1794,8 @@ class _AttendeeTile extends StatelessWidget {
                 alpha: 0.15,
               ),
               child: Text(
-                attendee.name.isNotEmpty
-                    ? attendee.name[0].toUpperCase()
+                (attendee.name ?? '').isNotEmpty
+                    ? attendee.name![0].toUpperCase()
                     : '?',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
@@ -1809,7 +1809,7 @@ class _AttendeeTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    attendee.name,
+                    attendee.name ?? '',
                     style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
@@ -1818,7 +1818,7 @@ class _AttendeeTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    attendee.mobile,
+                    attendee.mobile ?? '',
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
@@ -1830,7 +1830,7 @@ class _AttendeeTile extends StatelessWidget {
                       Icon(
                         Icons.qr_code_scanner_rounded,
                         size: 13,
-                        color: attendee.scanCount > 0
+                        color: (attendee.scanCount ?? 0) > 0
                             ? AppColors.brown
                             : AppColors.muted,
                       ),
@@ -1842,7 +1842,7 @@ class _AttendeeTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: attendee.scanCount > 0
+                          color: (attendee.scanCount ?? 0) > 0
                               ? AppColors.brown
                               : AppColors.muted,
                         ),

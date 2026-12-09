@@ -28,7 +28,7 @@ class ServiceConfig {
       debugPrint('login response $response');
       LoginResponseModel loginResponseModel =
           LoginResponseModel.fromJson(response);
-      return (loginResponseModel.status)
+      return (loginResponseModel.status ?? false)
           ? Result.value(loginResponseModel)
           : Result.error(loginResponseModel);
     }
@@ -63,7 +63,7 @@ class ServiceConfig {
       var response = res.asValue!.value;
       debugPrint('events response $response');
       EventsModel eventsResponse = EventsModel.fromJson(response);
-      return (eventsResponse.status)
+      return (eventsResponse.status ?? false)
           ? Result.value(eventsResponse)
           : Result.error(eventsResponse);
     }
@@ -122,7 +122,7 @@ class ServiceConfig {
       var response = res.asValue!.value;
       debugPrint('mark response $response');
       MarkModel markResponse = MarkModel.fromJson(response);
-      return (markResponse.status)
+      return (markResponse.status ?? false)
           ? Result.value(markResponse)
           : Result.error(markResponse);
     }
@@ -139,7 +139,7 @@ class ServiceConfig {
       var response = res.asValue!.value;
       debugPrint('report response $response');
       ReportModel reportResponse = ReportModel.fromJson(response);
-      return (reportResponse.status)
+      return (reportResponse.status ?? false)
           ? Result.value(reportResponse)
           : Result.error(reportResponse);
     }
@@ -156,7 +156,7 @@ class ServiceConfig {
       var response = res.asValue!.value;
       debugPrint('report detail response $response');
       ReportDetailModel reportDetailModel = ReportDetailModel.fromJson(response);
-      return (reportDetailModel.status)
+      return (reportDetailModel.status ?? false)
       ? Result.value(reportDetailModel)
       : Result.error(reportDetailModel);
     }
@@ -185,7 +185,7 @@ Future<Result> logout() async {
       Map<String, dynamic>.from(response),
     );
 
-    if (logoutResponse.status) {
+    if (logoutResponse.status ?? false) {
       return Result.value(logoutResponse);
     }
 

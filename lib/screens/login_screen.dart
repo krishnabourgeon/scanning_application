@@ -281,9 +281,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         (e) => DropdownMenuItem<int>(
                           value: e.id,
                           child: Text(
-                            (e.title != null && e.title.trim().isNotEmpty)
-                                ? e.title
-                                : e.name,
+                            (e.title != null && e.title!.trim().isNotEmpty)
+                                ? e.title!
+                                : e.name ?? '',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

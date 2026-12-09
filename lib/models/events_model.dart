@@ -131,6 +131,7 @@
 //
 //     final eventsModel = eventsModelFromJson(jsonString);
 
+
 import 'dart:convert';
 
 EventsModel eventsModelFromJson(String str) => EventsModel.fromJson(json.decode(str));
@@ -138,43 +139,45 @@ EventsModel eventsModelFromJson(String str) => EventsModel.fromJson(json.decode(
 String eventsModelToJson(EventsModel data) => json.encode(data.toJson());
 
 class EventsModel {
-    bool status;
-    List<Event> events;
+    bool? status;
+    List<Event>? events;
 
     EventsModel({
-        required this.status,
-        required this.events,
+        this.status,
+        this.events,
     });
 
     factory EventsModel.fromJson(Map<String, dynamic> json) => EventsModel(
         status: json["status"],
-        events: List<Event>.from(json["events"].map((x) => Event.fromJson(x))),
+        events: json["events"] == null
+            ? null
+            : List<Event>.from(json["events"].map((x) => Event.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
         "status": status,
-        "events": List<dynamic>.from(events.map((x) => x.toJson())),
+        "events": events?.map((x) => x.toJson()).toList(),
     };
 }
 
 class Event {
-    int id;
-    String name;
-    String title;
+    int? id;
+    String? name;
+    String? title;
     DateTime? eventDate;
 
     Event({
-        required this.id,
-        required this.name,
-        required this.title,
-        required this.eventDate,
+        this.id,
+        this.name,
+        this.title,
+        this.eventDate,
     });
 
     factory Event.fromJson(Map<String, dynamic> json) => Event(
         id: json["id"],
         name: json["name"],
         title: json["title"],
-        eventDate: json["event_date"] == null ? null : DateTime.parse(json["event_date"]),
+        eventDate: json["event_date"] == null ? null : DateTime.tryParse(json["event_date"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -184,4 +187,3 @@ class Event {
         "event_date": eventDate == null ? null : "${eventDate!.year.toString().padLeft(4, '0')}-${eventDate!.month.toString().padLeft(2, '0')}-${eventDate!.day.toString().padLeft(2, '0')}",
     };
 }
-

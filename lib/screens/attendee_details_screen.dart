@@ -310,7 +310,7 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
   String? _pendingStatus;
 
   bool get _alreadyPresent =>
-      widget.scan.attendance?.status.toLowerCase() == 'yes';
+      widget.scan.attendance?.status?.toLowerCase() == 'yes';
   bool get _alreadyMarked => widget.scan.attendance != null;
 
   Future<void> _mark(String status) async {
@@ -318,7 +318,7 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
 
     final provider = context.read<EventProvider>();
     final result = await provider.markAttendance(
-      widget.scan.devotee.uniqueNumber,
+      widget.scan.devotee?.uniqueNumber ?? '',
       status,
     );
 
@@ -340,8 +340,8 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
       SnackBar(
         content: Text(
           isPresent
-              ? '${result.data.name} allowed entry.'
-              : '${result.data.name} marked as not entering.',
+              ? '${result.data?.name ?? ''} allowed entry.'
+              : '${result.data?.name ?? ''} marked as not entering.',
         ),
         backgroundColor: isPresent ? AppColors.success : AppColors.rust,
       ),
@@ -351,7 +351,7 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final devotee = widget.scan.devotee;
+    final devotee = widget.scan.devotee ?? Devotee();
     final attendance = widget.scan.attendance;
     final provider = context.watch<EventProvider>();
     final marking = provider.markState == LoaderState.loading;
@@ -372,43 +372,48 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
               child: CircleAvatar(
                 radius: 44,
                 backgroundColor: AppColors.gold.withValues(alpha: 0.15),
-                backgroundImage: devotee.photo.isNotEmpty
-                    ? NetworkImage(devotee.photo)
+                backgroundImage: (devotee.photo ?? '').isNotEmpty
+                    ? NetworkImage(devotee.photo!)
                     : null,
-                child: devotee.photo.isEmpty
+                child: (devotee.photo ?? '').isEmpty
                     ? const Icon(Icons.person, size: 40, color: AppColors.brown)
                     : null,
               ),
             ),
             const SizedBox(height: 14),
             Text(
-              devotee.name,
+              devotee.name ?? '',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 4),
             Text(
-              devotee.uniqueNumber,
+              devotee.uniqueNumber ?? '',
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 20),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.card,
+                color: _alreadyMarked
+                    ? AppColors.alreadyMarked.withValues(alpha: 0.05)
+                    : AppColors.card,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.divider),
+                border: Border.all(
+                  color: _alreadyMarked ? AppColors.alreadyMarked : AppColors.divider,
+                  width: _alreadyMarked ? 1.5 : 1,
+                ),
               ),
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  _DetailRow(icon: Icons.phone, label: 'Mobile', value: devotee.mobile),
-                  _DetailRow(icon: Icons.wc, label: 'Gender', value: devotee.gender),
-                  _DetailRow(icon: Icons.cake, label: 'Age', value: '${devotee.age}'),
+                  _DetailRow(icon: Icons.phone, label: 'Mobile', value: devotee.mobile ?? ''),
+                  _DetailRow(icon: Icons.wc, label: 'Gender', value: devotee.gender ?? ''),
+                  _DetailRow(icon: Icons.cake, label: 'Age', value: '${devotee.age ?? ''}'),
                   _DetailRow(
                     icon: Icons.event_available,
                     label: 'Attending for',
-                    value: devotee.attendingFor,
+                    value: devotee.attendingFor ?? '',
                   ),
                   _DetailRow(icon: Icons.schedule, label: 'Time slot', value: devotee.timeSlot ?? ''),
                   _DetailRow(
@@ -428,25 +433,43 @@ class _AttendeeDetailsScreenState extends State<AttendeeDetailsScreen> {
             const SizedBox(height: 24),
             if (_alreadyMarked)
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: (_alreadyPresent ? AppColors.success : AppColors.rust)
-                      .withValues(alpha: 0.12),
+                  color: AppColors.alreadyMarked.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.alreadyMarked, width: 1.5),
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      _alreadyPresent ? Icons.check_circle : Icons.cancel,
-                      color: _alreadyPresent ? AppColors.success : AppColors.rust,
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.alreadyMarked,
+                      size: 30,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        'Already marked ${_alreadyPresent ? 'entered' : 'not entering'}'
-                        '${attendance?.markedAt != null ? ' at ${DateFormat('MMM d, h:mm a').format(attendance!.markedAt!)}' : ''}'
-                        '${attendance?.markedBy?.isNotEmpty == true ? ' by ${attendance!.markedBy}' : ''}.',
-                        style: const TextStyle(color: AppColors.ink, fontSize: 13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Attendance Already Marked',
+                            style: TextStyle(
+                              color: AppColors.alreadyMarked,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Marked ${_alreadyPresent ? 'entered' : 'not entering'}'
+                            '${attendance?.markedAt != null ? ' at ${DateFormat('MMM d, h:mm a').format(attendance!.markedAt!)}' : ''}'
+                            '${attendance?.markedBy?.isNotEmpty == true ? ' by ${attendance!.markedBy}' : ''}.',
+                            style: const TextStyle(
+                              color: AppColors.alreadyMarked,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

@@ -98,11 +98,11 @@ class _ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String eventName = item.event;
-    final int total = item.totalRegistered;
-    final int present = item.present;
-    final int absent = item.absent;
-    final int notMarked = item.notMarked;
+    final String eventName = item.event ?? '';
+    final int total = item.totalRegistered ?? 0;
+    final int present = item.present ?? 0;
+    final int absent = item.absent ?? 0;
+    final int notMarked = item.notMarked ?? 0;
 
     final marked = present + absent;
     final markedPct = total == 0 ? 0.0 : marked / total;
