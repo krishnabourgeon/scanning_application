@@ -11,11 +11,10 @@ import 'package:flutter/foundation.dart';
 import 'package:async/async.dart';
 
 class ServiceConfig {
-  Future<Result> login({String? name, String? password, required int? eventId}) async {
+  Future<Result> login({String? name, String? password}) async {
     Map<String, dynamic> body = {
       'name': name ?? '',
       'password': password ?? '',
-      'event_id': eventId,
     };
      debugPrint('login body $body');
     Result res = await BaseClient.post('login', body: body);

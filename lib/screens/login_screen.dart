@@ -154,7 +154,6 @@
 
 
 
-import 'package:adwaitha_sangamam/providers/event_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -173,23 +172,10 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
-  int? _selectedEventId;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<EventProvider>().getEvents();
-    });
-  }
-
-  bool _canSubmit(AuthProvider auth) =>
-      auth.isLoginFormValidated && _selectedEventId != null;
 
   void _submit(AuthProvider auth) {
-    if (!_canSubmit(auth)) return;
+    if (!auth.isLoginFormValidated) return;
     auth.login(
-      eventId: _selectedEventId!,
       onSuccess: () {
         if (!mounted) return;
         Navigator.of(context).pushReplacement(
@@ -205,24 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final eventProvider = context.watch<EventProvider>();
-    final events = eventProvider.eventsList;
     final isLoading = auth.loaderState == LoaderState.loading;
-    final eventsLoading = eventProvider.loaderState == LoaderState.loading;
-    final eventsError = eventProvider.loaderState == LoaderState.error ||
-        eventProvider.loaderState == LoaderState.networkErr;
-
-    // Guard against a stale selection after the list refreshes.
-    final selectedId =
-        events.any((e) => e.id == _selectedEventId) ? _selectedEventId : null;
-
-    final String hintText = eventsLoading
-        ? 'Loading events...'
-        : eventsError
-            ? 'Failed to load events'
-            : events.isEmpty
-                ? 'No events available'
-                : 'Select event';
 
     return Scaffold(
       backgroundColor: AppColors.cream,
@@ -254,50 +223,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
                 const SizedBox(height: 32),
-                DropdownButtonFormField<int>(
-                  value: selectedId,
-                  isExpanded: true,
-                  icon: eventsLoading
-                      ? const SizedBox(
-                          height: 16,
-                          width: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.brown,
-                          ),
-                        )
-                      : eventsError
-                          ? GestureDetector(
-                              onTap: () =>
-                                  context.read<EventProvider>().getEvents(),
-                              child: const Icon(Icons.refresh_rounded,
-                                  color: AppColors.rust),
-                            )
-                          : const Icon(Icons.keyboard_arrow_down_rounded,
-                              color: AppColors.muted),
-                  hint: Text(hintText),
-                  items: events
-                      .map(
-                        (e) => DropdownMenuItem<int>(
-                          value: e.id,
-                          child: Text(
-                            (e.title != null && e.title!.trim().isNotEmpty)
-                                ? e.title!
-                                : e.name ?? '',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (isLoading || events.isEmpty)
-                      ? null
-                      : (v) => setState(() => _selectedEventId = v),
-                  decoration: const InputDecoration(
-                    prefixIcon:
-                        Icon(Icons.event_outlined, color: AppColors.brown),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 TextField(
                   controller: auth.loginNameController,
                   textInputAction: TextInputAction.next,
@@ -358,7 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 // ),
                 const SizedBox(height: 20),
                 ElevatedButton(
-                  onPressed: (isLoading || !_canSubmit(auth))
+                  onPressed: (isLoading || !auth.isLoginFormValidated)
                       ? null
                       : () => _submit(auth),
                   child: isLoading

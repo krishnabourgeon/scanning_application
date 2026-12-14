@@ -17,12 +17,11 @@ class AuthProvider extends ChangeNotifier with ProviderHelperClass {
   bool isRememberCredentials = true;
   String? name;
 
-  Future<void> login({Function? onSuccess, Function? onFailure,required int eventId}) async {
+  Future<void> login({Function? onSuccess, Function? onFailure}) async {
     updateLoadState(LoaderState.loading);
     var res = await serviceConfig.login(
       name: loginNameController.text,
       password: loginPasswordController.text,
-      eventId: eventId 
     );
     if (res.isValue) {
       LoginResponseModel loginResponseModel = res.asValue!.value;

@@ -833,7 +833,7 @@
 //   final int value;
 //   final Color color;
 
-//   const _SummaryStat({
+//   const _SummaryStat({                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
 //     required this.label,
 //     required this.value,
 //     required this.color,
@@ -1273,7 +1273,7 @@ class _EventReportDetailScreenState
         final notMarked =
             summary?.notMarked ?? report.notMarked ?? 0;
 
-        final totalScans = summary?.totalScans ?? 0;
+        //final totalScans = summary?.totalScans ?? 0;
 
         final markedPct =
             total == 0 ? 0.0 : (present + absent) / total;
